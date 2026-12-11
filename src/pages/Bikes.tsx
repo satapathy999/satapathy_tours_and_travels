@@ -16,8 +16,9 @@ import {
   ShieldCheck,
   Sparkles,
 } from 'lucide-react';
-import { BRAND_CONFIG, SERVICE_AREAS_ROURKELA } from '../data/vehicles';
+import { BIKE_MODELS, BRAND_CONFIG, SERVICE_AREAS_ROURKELA, formatINR } from '../data/vehicles';
 import { usePageMeta } from '../utils/seo';
+import { useBooking } from '../context/BookingContext';
 import {
   sanitizeInput,
   validateFullName,
@@ -56,9 +57,10 @@ const BIKE_RENTAL_FAQS = [
 ];
 
 export function Bikes() {
+  const { openBooking } = useBooking();
   const [name, setName] = useState('');
   const [mobile, setMobile] = useState('');
-  const [vehiclePreference, setVehiclePreference] = useState<'Scooter' | 'Motorcycle' | 'Both'>('Scooter');
+  const [vehiclePreference, setVehiclePreference] = useState<string>('Scooty (₹500/day)');
   const [duration, setDuration] = useState('1 Day');
   const [note, setNote] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -78,6 +80,7 @@ export function Bikes() {
       name: BRAND_CONFIG.name,
       url: `${BRAND_CONFIG.websiteUrl}/bike-rental-rourkela`,
       telephone: BRAND_CONFIG.phoneDisplay,
+      priceRange: '₹500 - ₹1,200',
       address: {
         '@type': 'PostalAddress',
         addressLocality: 'Rourkela',
@@ -89,14 +92,28 @@ export function Bikes() {
       '@type': 'City',
       name: 'Rourkela',
     },
+    hasOfferCatalog: {
+      '@type': 'OfferCatalog',
+      name: 'Bike & Scooter Rental Fleet in Rourkela',
+      itemListElement: BIKE_MODELS.map((bike) => ({
+        '@type': 'Offer',
+        itemOffered: {
+          '@type': 'Product',
+          name: bike.name,
+          description: bike.shortNote,
+        },
+        price: bike.pricePerDay,
+        priceCurrency: 'INR',
+      })),
+    },
     description:
-      'Affordable scooter and motorcycle rentals in Rourkela, Odisha. Gearless scooters and motorcycles for city commute and weekend road trips.',
+      'Affordable scooter and motorcycle rentals in Rourkela, Odisha. Rent Scooty (₹500/day), Bullet Classic 350 (₹1,000/day), RS 200 (₹1,200/day), and Yamaha R15 (₹1,200/day).',
   };
 
   usePageMeta({
-    title: 'Bike & Scooter Rental in Rourkela – Motorcycle Hire | Satapathy Travels',
+    title: 'Bike & Scooter Rental in Rourkela | Self Drive Car & Bike – Satapathy Travels',
     description:
-      'Affordable bike rental and scooter hire in Rourkela, Odisha. Easy daily & weekly rates on Activa, Jupiter & motorcycles. Enquire on WhatsApp +91 78548 88381.',
+      'Affordable bike rental and scooter hire in Rourkela, Odisha from ₹500/day. Rent Scooty, Bullet Classic 350, RS 200 & Yamaha R15. Call or WhatsApp +91 78548 88381.',
     canonical: '/bike-rental-rourkela',
     structuredData,
   });
@@ -202,6 +219,71 @@ export function Bikes() {
         </div>
       </section>
 
+      {/* SECTION 1.5 — AVAILABLE BIKES & SCOOTERS FLEET */}
+      <section className="py-16 sm:py-20 bg-white border-b border-[#E5EAF0]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <SectionHeading
+            eyebrow="Two-Wheeler Fleet"
+            title="Available Bikes &amp; Scooters in Rourkela"
+            description="Transparent daily rental rates. Prices are negotiable on multi-day bookings."
+          />
+
+          <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {BIKE_MODELS.map((bike) => (
+              <article
+                key={bike.id}
+                className="bg-white rounded-2xl border border-[#E5EAF0] overflow-hidden flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
+              >
+                <div>
+                  <div className="aspect-4/3 bg-[#F5F7FA] overflow-hidden">
+                    <ResilientImage
+                      src={bike.image}
+                      alt={bike.alt}
+                      fallbackLabel={bike.name}
+                      className="w-full h-full object-cover transition-transform duration-300 hover:scale-[1.03]"
+                    />
+                  </div>
+                  <div className="p-5 sm:p-6">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <h3 className="text-xl font-bold text-[#071D3A] tracking-tight">
+                        {bike.name}
+                      </h3>
+                      <span className="text-xs font-semibold text-[#F36B16] whitespace-nowrap shrink-0">
+                        Negotiable Price
+                      </span>
+                    </div>
+                    <p className="mt-1.5 text-sm text-[#697586] leading-relaxed">
+                      {bike.shortNote}
+                    </p>
+                    <div className="mt-5 pt-4 border-t border-[#E5EAF0] flex items-baseline justify-between">
+                      <span className="text-xs font-medium text-[#697586]">For A Day (24 Hours)</span>
+                      <span className="text-lg font-bold text-[#071D3A] tabular-nums">
+                        {formatINR(bike.pricePerDay)}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div className="px-5 sm:px-6 pb-5 sm:pb-6">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      openBooking({
+                        vehicleType: 'Bike',
+                        vehicleId: bike.id,
+                        duration: '24 Hours',
+                      })
+                    }
+                    className="w-full inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-[#F36B16] hover:bg-[#d95b0e] text-white text-sm font-semibold transition-colors cursor-pointer"
+                  >
+                    Book {bike.name}
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* SECTION 2 — TWO-WHEELER CATEGORIES */}
       <section className="py-16 sm:py-20 bg-[#F5F7FA]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -244,7 +326,7 @@ export function Bikes() {
                 <button
                   type="button"
                   onClick={() => {
-                    setVehiclePreference('Scooter');
+                    setVehiclePreference('Scooty (₹500/day)');
                     const formElement = document.getElementById('enquiry-form');
                     formElement?.scrollIntoView({ behavior: 'smooth' });
                   }}
@@ -288,7 +370,7 @@ export function Bikes() {
                 <button
                   type="button"
                   onClick={() => {
-                    setVehiclePreference('Motorcycle');
+                    setVehiclePreference('RS 200 (₹1,200/day)');
                     const formElement = document.getElementById('enquiry-form');
                     formElement?.scrollIntoView({ behavior: 'smooth' });
                   }}
@@ -356,12 +438,14 @@ export function Bikes() {
                   </label>
                   <select
                     value={vehiclePreference}
-                    onChange={(e) => setVehiclePreference(e.target.value as any)}
+                    onChange={(e) => setVehiclePreference(e.target.value)}
                     className="w-full px-4 py-3 rounded-xl border border-[#E5EAF0] bg-white text-sm focus:outline-2 focus:outline-[#F36B16]"
                   >
-                    <option value="Scooter">Scooter (Activa / Jupiter)</option>
-                    <option value="Motorcycle">Motorcycle (Pulsar / Apache)</option>
-                    <option value="Both">Open to Any Two-Wheeler</option>
+                    <option value="Scooty (₹500/day)">Scooty (₹500/day)</option>
+                    <option value="RS 200 (₹1,200/day)">RS 200 (₹1,200/day)</option>
+                    <option value="Bullet Classic 350 (₹1,000/day)">Bullet Classic 350 (₹1,000/day)</option>
+                    <option value="Yamaha R15 (₹1,200/day)">Yamaha R15 (₹1,200/day)</option>
+                    <option value="Open to Any Two-Wheeler">Open to Any Two-Wheeler</option>
                   </select>
                 </div>
 

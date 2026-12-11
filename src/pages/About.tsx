@@ -8,12 +8,35 @@ import { SectionHeading } from '../components/SectionHeading';
 import { ResilientImage } from '../components/ResilientImage';
 
 export function About() {
+  const structuredData = {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    mainEntity: {
+      '@type': 'AutoRental',
+      name: BRAND_CONFIG.name,
+      founder: {
+        '@type': 'Person',
+        name: BRAND_CONFIG.founder.name,
+        jobTitle: BRAND_CONFIG.founder.title,
+      },
+      url: `${BRAND_CONFIG.websiteUrl}/about`,
+      telephone: BRAND_CONFIG.phoneDisplay,
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: 'Rourkela',
+        addressRegion: 'Odisha',
+        addressCountry: 'IN',
+      },
+    },
+  };
+
   usePageMeta({
-    title: 'About Us | Satapathy Tour and Travels Rourkela',
+    title: 'About Us | Self Drive Car Rourkela – Satapathy Tour and Travel',
     description:
-      'Learn about Satapathy Tour and Travels in Rourkela, founded by Ayush Satapathy. Your trusted local partner for self-drive cars, bikes, chauffeur taxis, and Odisha tours.',
+      'Learn about Satapathy Tour and Travel in Rourkela, founded by Ayush Satapathy. Trusted local self drive car Rourkela & bike rental service with transparent negotiable rates.',
     canonical: '/about',
     ogType: 'website',
+    structuredData,
   });
 
   const { openBooking } = useBooking();

@@ -1,4 +1,4 @@
-import type { CarModel, RentalDuration, VehicleType } from '../data/vehicles';
+import type { BikeModel, CarModel, RentalDuration, VehicleType } from '../data/vehicles';
 import { formatINR } from '../data/vehicles';
 
 /**
@@ -271,6 +271,11 @@ export interface CarSelectionItem {
   quantity: number;
 }
 
+export interface BikeSelectionItem {
+  bike: BikeModel;
+  quantity: number;
+}
+
 export interface MultiCarPriceEstimateResult {
   displayPrice: string;
   totalAmount: number | null;
@@ -294,22 +299,99 @@ export interface MultiCarPriceEstimateResult {
 export function computeMultiCarPriceEstimate(params: {
   vehicleType: VehicleType;
   selectedCars: CarSelectionItem[];
+  selectedBikes?: BikeSelectionItem[];
   hasOtherModel?: boolean;
   duration: RentalDuration;
   rentalHours: number | null;
 }): MultiCarPriceEstimateResult {
-  const { vehicleType, selectedCars, hasOtherModel = false, duration, rentalHours } = params;
+  const { vehicleType, selectedCars, selectedBikes = [], hasOtherModel = false, duration, rentalHours } = params;
 
   if (vehicleType === 'Bike') {
+    const validBikes = selectedBikes.filter((item) => item.quantity > 0);
+    const totalBikesCount = validBikes.reduce((sum, item) => sum + item.quantity, 0);
+
+    if (totalBikesCount === 0) {
+      if (hasOtherModel) {
+        return {
+          displayPrice: 'Final price on enquiry',
+          totalAmount: null,
+          breakdown: [],
+          isExactPackage: false,
+          exceedsPackage: false,
+          helperText: 'Custom bike requests are quoted directly on WhatsApp.',
+          whatsappPriceValue: 'Final Price on Enquiry',
+          totalCarsCount: 1,
+        };
+      }
+      return {
+        displayPrice: 'Select at least 1 bike',
+        totalAmount: null,
+        breakdown: [],
+        isExactPackage: false,
+        exceedsPackage: false,
+        helperText: 'Choose a scooter or motorcycle to view its daily rental rate.',
+        whatsappPriceValue: 'Final Price on Enquiry',
+        totalCarsCount: 0,
+      };
+    }
+
+    if (duration !== '24 Hours') {
+      return {
+        displayPrice: 'Final price on enquiry',
+        totalAmount: null,
+        breakdown: [],
+        isExactPackage: false,
+        exceedsPackage: false,
+        helperText: `Negotiable ${duration} bike rental package for ${totalBikesCount} two-wheeler${
+          totalBikesCount > 1 ? 's' : ''
+        }. Base daily (24h) rates start from ₹500/day.`,
+        whatsappPriceValue: `Final Price on Enquiry (${duration} bike package)`,
+        totalCarsCount: totalBikesCount,
+      };
+    }
+
+    if (rentalHours !== null && rentalHours > 24) {
+      const roundedHours = Math.ceil(rentalHours);
+      return {
+        displayPrice: 'Final price on enquiry',
+        totalAmount: null,
+        breakdown: [],
+        isExactPackage: false,
+        exceedsPackage: true,
+        helperText: `Selected schedule (~${roundedHours} hrs) exceeds the 24 Hours daily package. Prices are negotiable — our team will confirm the final amount on enquiry.`,
+        whatsappPriceValue: 'Final Price on Enquiry',
+        totalCarsCount: totalBikesCount,
+      };
+    }
+
+    let totalAmount = 0;
+    const breakdown: MultiCarPriceEstimateResult['breakdown'] = [];
+
+    for (const item of validBikes) {
+      const unitPrice = item.bike.pricePerDay;
+      const subtotal = unitPrice * item.quantity;
+      totalAmount += subtotal;
+      breakdown.push({
+        carId: item.bike.id,
+        carName: item.bike.name,
+        quantity: item.quantity,
+        unitPrice,
+        total: subtotal,
+      });
+    }
+
+    const formatted = formatINR(totalAmount);
     return {
-      displayPrice: 'Coming Soon',
-      totalAmount: null,
-      breakdown: [],
-      isExactPackage: false,
+      displayPrice: hasOtherModel ? `${formatted} + Custom` : formatted,
+      totalAmount,
+      breakdown,
+      isExactPackage: !hasOtherModel,
       exceedsPackage: false,
-      helperText: 'Bike rental pricing will be announced soon.',
-      whatsappPriceValue: 'Final Price on Enquiry (Bike rental coming soon)',
-      totalCarsCount: 0,
+      helperText: `Daily (1 Day / 24h) rate for ${totalBikesCount} two-wheeler${
+        totalBikesCount > 1 ? 's' : ''
+      }. Prices are negotiable — final amount confirmed on enquiry.`,
+      whatsappPriceValue: `${formatted} (1 Day / 24h package, negotiable)`,
+      totalCarsCount: totalBikesCount,
     };
   }
 

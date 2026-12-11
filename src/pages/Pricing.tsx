@@ -1,19 +1,31 @@
 import React from 'react';
 import { BadgeIndianRupee, MessageCircle } from 'lucide-react';
-import { BRAND_CONFIG, CAR_MODELS } from '../data/vehicles';
+import { BIKE_MODELS, BRAND_CONFIG, CAR_MODELS, formatINR } from '../data/vehicles';
 import { usePageMeta } from '../utils/seo';
 import { PricingCard } from '../components/PricingCard';
 import { PricingTable } from '../components/PricingTable';
+import { ResilientImage } from '../components/ResilientImage';
 import { SectionHeading } from '../components/SectionHeading';
 import { useBooking } from '../context/BookingContext';
 
 export function Pricing() {
+  const structuredData = {
+    '@context': 'https://schema.org',
+    '@type': 'AutoRental',
+    name: `${BRAND_CONFIG.name} – Self Drive Car & Bike Rental Rates Rourkela`,
+    url: `${BRAND_CONFIG.websiteUrl}/pricing`,
+    telephone: BRAND_CONFIG.phoneDisplay,
+    priceRange: '₹500 - ₹3,300',
+    areaServed: { '@type': 'City', name: 'Rourkela' },
+  };
+
   usePageMeta({
-    title: 'Rental Pricing & Rates | Satapathy Tour and Travels Rourkela',
+    title: 'Self Drive Car Rourkela Rates & Pricing | Satapathy Tour and Travel',
     description:
-      'Transparent 12-hour and 24-hour self-drive car rental rates in Rourkela for Scorpio, Fronx, Swift, Baleno & Dzire. Negotiable rates and zero hidden charges.',
+      'Check 12h & 24h self drive car rental rates in Rourkela: Fronx (₹1,400), Honda Amaze (₹1,300), i20 Sunroof (₹1,500), Baleno Automatic (₹1,200), Swift (₹1,100), Scorpio S4 (₹2,300), Bolero (₹2,000) & Bikes from ₹500/day.',
     canonical: '/pricing',
     ogType: 'website',
+    structuredData,
   });
 
   const { openBooking } = useBooking();
@@ -53,6 +65,66 @@ export function Pricing() {
             {CAR_MODELS.map((car) => (
               <PricingCard key={car.id} car={car} />
             ))}
+          </div>
+
+          <div className="mt-16">
+            <SectionHeading
+              eyebrow="Bike & Scooter Packages"
+              title="Daily Two-Wheeler Rates"
+              description="Affordable 24-hour (For A Day) rental rates for scooters and motorcycles in Rourkela. Prices are negotiable."
+            />
+
+            <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {BIKE_MODELS.map((bike) => (
+                <article
+                  key={bike.id}
+                  className="bg-white rounded-2xl border border-[#E5EAF0] overflow-hidden flex flex-col justify-between transition-all duration-200 hover:shadow-md"
+                >
+                  <div>
+                    <div className="aspect-4/3 bg-[#F5F7FA] overflow-hidden">
+                      <ResilientImage
+                        src={bike.image}
+                        alt={bike.alt}
+                        fallbackLabel={bike.name}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    <div className="p-6">
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="text-xl font-bold text-[#071D3A]">{bike.name}</h3>
+                        <span className="text-xs font-semibold text-[#F36B16] whitespace-nowrap">
+                          Negotiable
+                        </span>
+                      </div>
+                      <div className="mt-5 flex items-center justify-between py-2.5 px-3.5 rounded-xl bg-[#F5F7FA]">
+                        <span className="text-sm font-medium text-[#172337]">For A Day (24h)</span>
+                        <span className="text-lg font-bold text-[#071D3A] tabular-nums">
+                          {formatINR(bike.pricePerDay)}
+                        </span>
+                      </div>
+                      <p className="mt-3 text-xs text-[#697586]">
+                        Final rental price is negotiable on direct enquiry.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="px-6 pb-6">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        openBooking({
+                          vehicleType: 'Bike',
+                          vehicleId: bike.id,
+                          duration: '24 Hours',
+                        })
+                      }
+                      className="w-full py-3 px-5 rounded-xl bg-[#F36B16] hover:bg-[#d95b0e] text-white text-sm font-semibold transition-colors cursor-pointer"
+                    >
+                      Book {bike.name}
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
           </div>
         </div>
       </section>

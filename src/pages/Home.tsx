@@ -17,6 +17,7 @@ import {
   Users,
 } from 'lucide-react';
 import {
+  BIKE_MODELS,
   BRAND_CONFIG,
   CAR_MODELS,
   RENTAL_DURATIONS,
@@ -35,9 +36,9 @@ import { FAQSection } from '../components/FAQSection';
 
 export function Home() {
   usePageMeta({
-    title: 'Satapathy Tour and Travel – Car Rental & Travel Agency in Rourkela',
+    title: 'Self Drive Car Rourkela | Satapathy Tour and Travel – Car & Bike Rental',
     description:
-      'Premier travel agency in Rourkela, Odisha. Affordable self-drive car rentals, car hire with driver, scooter rentals & custom Odisha tour packages. Call +91 78548 88381.',
+      'Top-rated self drive car rental in Rourkela, Odisha. Rent Fronx, Honda Amaze, Hyundai i20 Sunroof, Baleno Automatic, Swift Dzire, Swift, Scorpio S4, Bolero & Bikes from ₹500/day.',
     canonical: '/',
   });
 
@@ -47,6 +48,7 @@ export function Home() {
   // Quick booking strip state
   const [quickType, setQuickType] = useState<VehicleType>('Car');
   const [quickCarId, setQuickCarId] = useState<string>(CAR_MODELS[0].id);
+  const [quickBikeId, setQuickBikeId] = useState<string>(BIKE_MODELS[0].id);
   const [quickDuration, setQuickDuration] = useState<RentalDuration>('12 Hours');
   const [quickDate, setQuickDate] = useState<string>(today);
 
@@ -54,7 +56,7 @@ export function Home() {
     event.preventDefault();
     openBooking({
       vehicleType: quickType,
-      vehicleId: quickType === 'Car' ? quickCarId : undefined,
+      vehicleId: quickType === 'Car' ? quickCarId : quickType === 'Bike' ? quickBikeId : undefined,
       duration: quickDuration,
       pickupDate: quickDate >= today ? quickDate : today,
     });
@@ -159,7 +161,7 @@ export function Home() {
                 className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5EAF0] bg-[#F5F7FA] text-sm font-medium text-[#172337] focus:outline-none focus:border-[#F36B16] focus:bg-white"
               >
                 <option value="Car">Car (Available)</option>
-                <option value="Bike">Bike (Coming Soon)</option>
+                <option value="Bike">Bike (Available)</option>
                 <option value="Others">Others</option>
               </select>
             </div>
@@ -183,13 +185,19 @@ export function Home() {
                   <option value="others">Others</option>
                 </select>
               ) : quickType === 'Bike' ? (
-                <input
+                <select
                   id="quick-model"
-                  type="text"
-                  readOnly
-                  value="Bike Service Enquiry"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5EAF0] bg-[#F5F7FA] text-sm text-[#697586]"
-                />
+                  value={quickBikeId}
+                  onChange={(e) => setQuickBikeId(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5EAF0] bg-[#F5F7FA] text-sm font-medium text-[#172337] focus:outline-none focus:border-[#F36B16] focus:bg-white"
+                >
+                  {BIKE_MODELS.map((bike) => (
+                    <option key={bike.id} value={bike.id}>
+                      {bike.name} (₹{bike.pricePerDay}/day)
+                    </option>
+                  ))}
+                  <option value="others">Others</option>
+                </select>
               ) : (
                 <input
                   id="quick-model"
@@ -250,18 +258,18 @@ export function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionHeading
             eyebrow="Our Core Services"
-            title="Comprehensive Travel &amp; Vehicle Rental Services in Rourkela"
-            description="From flexible self-drive car rentals and chauffeur-driven outstation cabs to two-wheeler hires and custom Odisha holiday tours."
+            title="Self-Drive Car &amp; Bike Rental Services in Rourkela"
+            description="Flexible self-drive car rentals and upcoming two-wheeler hires with transparent, negotiable pricing all over Rourkela."
           />
 
-          <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-3xl mx-auto">
             {/* 1. Self-Drive Cars */}
             <article className="group bg-white rounded-3xl border border-[#E5EAF0] overflow-hidden flex flex-col justify-between transition-all duration-200 hover:shadow-xl">
               <div>
                 <div className="aspect-16/10 bg-[#F5F7FA] overflow-hidden">
                   <ResilientImage
-                    src={CAR_MODELS[3].image}
-                    alt="Self-drive car rental in Rourkela - Mahindra Scorpio"
+                    src={CAR_MODELS.find((c) => c.id === 'scorpio')?.image || CAR_MODELS[0].image}
+                    alt="Self-drive car rental in Rourkela - Mahindra Scorpio S4"
                     className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                   />
                 </div>
@@ -276,7 +284,7 @@ export function Home() {
                   </div>
                   <h3 className="text-xl font-bold text-[#071D3A]">Self-Drive Car Rental</h3>
                   <p className="mt-2 text-xs sm:text-sm text-[#697586] leading-relaxed">
-                    Scorpio 7-seater SUV, Baleno Automatic, Amaze, Dzire &amp; Fronx with transparent 12h &amp; 24h packages and negotiable pricing.
+                    Fronx, Honda Amaze, Hyundai i20 Sunroof, Baleno Automatic, Swift Dzire, Swift, Scorpio S4 &amp; Bolero 7-Seater with 12h &amp; 24h negotiable rates.
                   </p>
                 </div>
               </div>
@@ -292,42 +300,7 @@ export function Home() {
               </div>
             </article>
 
-            {/* 2. With Driver / Outstation Taxi */}
-            <article className="group bg-white rounded-3xl border border-[#E5EAF0] overflow-hidden flex flex-col justify-between transition-all duration-200 hover:shadow-xl">
-              <div>
-                <div className="aspect-16/10 bg-[#071D3A] overflow-hidden flex items-center justify-center p-6 text-white text-center">
-                  <div>
-                    <Car className="w-12 h-12 text-[#F36B16] mx-auto mb-2" />
-                    <span className="text-xs font-bold text-slate-300">Outstation &amp; Local Cabs</span>
-                  </div>
-                </div>
-                <div className="p-6">
-                  <div className="flex items-center justify-between gap-2 mb-2">
-                    <span className="text-xs font-bold uppercase tracking-wider text-[#F36B16]">
-                      Chauffeur-Driven
-                    </span>
-                    <span className="text-[11px] font-bold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full">
-                      On-Demand
-                    </span>
-                  </div>
-                  <h3 className="text-xl font-bold text-[#071D3A]">Car Rental With Driver</h3>
-                  <p className="mt-2 text-xs sm:text-sm text-[#697586] leading-relaxed">
-                    Local Rourkela taxi service and outstation cabs to Jharsuguda Airport, Sambalpur, Bhubaneswar, Ranchi &amp; Puri with experienced drivers.
-                  </p>
-                </div>
-              </div>
-              <div className="px-6 pb-6">
-                <Link
-                  to="/car-rental-rourkela"
-                  className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-xl border border-[#E5EAF0] hover:bg-[#F5F7FA] text-[#071D3A] font-semibold text-xs transition-colors"
-                >
-                  <span>Outstation Cabs</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-            </article>
-
-            {/* 3. Bike & Scooter Rentals */}
+            {/* 2. Bike & Scooter Rentals */}
             <article className="group bg-white rounded-3xl border border-[#E5EAF0] overflow-hidden flex flex-col justify-between transition-all duration-200 hover:shadow-xl">
               <div>
                 <div className="aspect-16/10 bg-[#071D3A] overflow-hidden">
@@ -342,13 +315,13 @@ export function Home() {
                     <span className="text-xs font-bold uppercase tracking-wider text-[#F36B16]">
                       Two-Wheelers
                     </span>
-                    <span className="text-[11px] font-bold text-[#F36B16] bg-[#FFF3E9] px-2.5 py-0.5 rounded-full">
-                      Enquiries Open
+                    <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">
+                      Available Now
                     </span>
                   </div>
                   <h3 className="text-xl font-bold text-[#071D3A]">Bike &amp; Scooter Rental</h3>
                   <p className="mt-2 text-xs sm:text-sm text-[#697586] leading-relaxed">
-                    Rent Honda Activa &amp; TVS Jupiter gearless scooters for city travel or motorcycles for weekend adventures with helmets included.
+                    Rent Scooty (₹500/day), Bullet Classic 350 (₹1,000/day), RS 200 &amp; Yamaha R15 (₹1,200/day) for Rourkela city &amp; weekend rides.
                   </p>
                 </div>
               </div>
@@ -363,40 +336,6 @@ export function Home() {
               </div>
             </article>
 
-            {/* 4. Odisha Tour Packages */}
-            <article className="group bg-white rounded-3xl border border-[#E5EAF0] overflow-hidden flex flex-col justify-between transition-all duration-200 hover:shadow-xl">
-              <div>
-                <div className="aspect-16/10 bg-[#071D3A] overflow-hidden flex items-center justify-center p-6 text-white text-center">
-                  <div>
-                    <Compass className="w-12 h-12 text-[#F36B16] mx-auto mb-2" />
-                    <span className="text-xs font-bold text-slate-300">Odisha Tourism</span>
-                  </div>
-                </div>
-                <div className="p-6">
-                  <div className="flex items-center justify-between gap-2 mb-2">
-                    <span className="text-xs font-bold uppercase tracking-wider text-[#F36B16]">
-                      Holiday Tours
-                    </span>
-                    <span className="text-[11px] font-bold text-purple-700 bg-purple-50 px-2.5 py-0.5 rounded-full">
-                      Customized
-                    </span>
-                  </div>
-                  <h3 className="text-xl font-bold text-[#071D3A]">Odisha Tour Packages</h3>
-                  <p className="mt-2 text-xs sm:text-sm text-[#697586] leading-relaxed">
-                    Custom tours from Rourkela to Khandadhar Waterfalls, Mandira Dam, Debrigarh Sanctuary, Similipal, and Puri Jagannath Dham.
-                  </p>
-                </div>
-              </div>
-              <div className="px-6 pb-6">
-                <Link
-                  to="/tour-packages"
-                  className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-xl bg-[#F36B16] hover:bg-[#d95b0e] text-white font-semibold text-xs transition-colors shadow-xs"
-                >
-                  <span>View Tour Packages</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-            </article>
           </div>
         </div>
       </section>
