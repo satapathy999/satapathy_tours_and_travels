@@ -17,6 +17,7 @@ import {
   Users,
 } from 'lucide-react';
 import {
+  BIKE_MODELS,
   BRAND_CONFIG,
   CAR_MODELS,
   RENTAL_DURATIONS,
@@ -35,9 +36,9 @@ import { FAQSection } from '../components/FAQSection';
 
 export function Home() {
   usePageMeta({
-    title: 'Satapathy Tour and Travel – Car Rental & Travel Agency in Rourkela',
+    title: 'Self Drive Car Rourkela | Satapathy Tour and Travel – Car & Bike Rental',
     description:
-      'Premier travel agency in Rourkela, Odisha. Affordable self-drive car rentals, car hire with driver, scooter rentals & custom Odisha tour packages. Call +91 78548 88381.',
+      'Top-rated self drive car rental in Rourkela, Odisha. Rent Fronx, Honda Amaze, Hyundai i20 Sunroof, Baleno Automatic, Swift Dzire, Swift, Scorpio S4, Bolero & Bikes from ₹500/day.',
     canonical: '/',
   });
 
@@ -47,6 +48,7 @@ export function Home() {
   // Quick booking strip state
   const [quickType, setQuickType] = useState<VehicleType>('Car');
   const [quickCarId, setQuickCarId] = useState<string>(CAR_MODELS[0].id);
+  const [quickBikeId, setQuickBikeId] = useState<string>(BIKE_MODELS[0].id);
   const [quickDuration, setQuickDuration] = useState<RentalDuration>('12 Hours');
   const [quickDate, setQuickDate] = useState<string>(today);
 
@@ -54,7 +56,7 @@ export function Home() {
     event.preventDefault();
     openBooking({
       vehicleType: quickType,
-      vehicleId: quickType === 'Car' ? quickCarId : undefined,
+      vehicleId: quickType === 'Car' ? quickCarId : quickType === 'Bike' ? quickBikeId : undefined,
       duration: quickDuration,
       pickupDate: quickDate >= today ? quickDate : today,
     });
@@ -159,7 +161,7 @@ export function Home() {
                 className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5EAF0] bg-[#F5F7FA] text-sm font-medium text-[#172337] focus:outline-none focus:border-[#F36B16] focus:bg-white"
               >
                 <option value="Car">Car (Available)</option>
-                <option value="Bike">Bike (Coming Soon)</option>
+                <option value="Bike">Bike (Available)</option>
                 <option value="Others">Others</option>
               </select>
             </div>
@@ -183,13 +185,19 @@ export function Home() {
                   <option value="others">Others</option>
                 </select>
               ) : quickType === 'Bike' ? (
-                <input
+                <select
                   id="quick-model"
-                  type="text"
-                  readOnly
-                  value="Bike Service Enquiry"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5EAF0] bg-[#F5F7FA] text-sm text-[#697586]"
-                />
+                  value={quickBikeId}
+                  onChange={(e) => setQuickBikeId(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5EAF0] bg-[#F5F7FA] text-sm font-medium text-[#172337] focus:outline-none focus:border-[#F36B16] focus:bg-white"
+                >
+                  {BIKE_MODELS.map((bike) => (
+                    <option key={bike.id} value={bike.id}>
+                      {bike.name} (₹{bike.pricePerDay}/day)
+                    </option>
+                  ))}
+                  <option value="others">Others</option>
+                </select>
               ) : (
                 <input
                   id="quick-model"
@@ -260,8 +268,8 @@ export function Home() {
               <div>
                 <div className="aspect-16/10 bg-[#F5F7FA] overflow-hidden">
                   <ResilientImage
-                    src={CAR_MODELS[3].image}
-                    alt="Self-drive car rental in Rourkela - Mahindra Scorpio"
+                    src={CAR_MODELS.find((c) => c.id === 'scorpio')?.image || CAR_MODELS[0].image}
+                    alt="Self-drive car rental in Rourkela - Mahindra Scorpio S4"
                     className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                   />
                 </div>
@@ -276,7 +284,7 @@ export function Home() {
                   </div>
                   <h3 className="text-xl font-bold text-[#071D3A]">Self-Drive Car Rental</h3>
                   <p className="mt-2 text-xs sm:text-sm text-[#697586] leading-relaxed">
-                    Scorpio 7-seater SUV, Baleno Automatic, Amaze, Dzire &amp; Fronx with transparent 12h &amp; 24h packages and negotiable pricing.
+                    Fronx, Honda Amaze, Hyundai i20 Sunroof, Baleno Automatic, Swift Dzire, Swift, Scorpio S4 &amp; Bolero 7-Seater with 12h &amp; 24h negotiable rates.
                   </p>
                 </div>
               </div>
@@ -307,13 +315,13 @@ export function Home() {
                     <span className="text-xs font-bold uppercase tracking-wider text-[#F36B16]">
                       Two-Wheelers
                     </span>
-                    <span className="text-[11px] font-bold text-[#F36B16] bg-[#FFF3E9] px-2.5 py-0.5 rounded-full">
-                      Enquiries Open
+                    <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">
+                      Available Now
                     </span>
                   </div>
                   <h3 className="text-xl font-bold text-[#071D3A]">Bike &amp; Scooter Rental</h3>
                   <p className="mt-2 text-xs sm:text-sm text-[#697586] leading-relaxed">
-                    Rent Honda Activa &amp; TVS Jupiter gearless scooters for city travel or motorcycles for weekend adventures with helmets included.
+                    Rent Scooty (₹500/day), Bullet Classic 350 (₹1,000/day), RS 200 &amp; Yamaha R15 (₹1,200/day) for Rourkela city &amp; weekend rides.
                   </p>
                 </div>
               </div>

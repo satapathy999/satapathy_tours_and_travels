@@ -5,12 +5,33 @@ import { usePageMeta } from '../utils/seo';
 import { ContactForm } from '../components/ContactForm';
 
 export function Contact() {
+  const structuredData = {
+    '@context': 'https://schema.org',
+    '@type': 'ContactPage',
+    mainEntity: {
+      '@type': 'AutoRental',
+      name: BRAND_CONFIG.name,
+      url: `${BRAND_CONFIG.websiteUrl}/contact`,
+      telephone: BRAND_CONFIG.phoneDisplay,
+      email: BRAND_CONFIG.email,
+      areaServed: { '@type': 'City', name: 'Rourkela' },
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: 'Rourkela',
+        addressRegion: 'Odisha',
+        postalCode: '769001',
+        addressCountry: 'IN',
+      },
+    },
+  };
+
   usePageMeta({
-    title: 'Contact Us | Satapathy Tour and Travels Rourkela | Phone & WhatsApp',
+    title: 'Contact Us | Self Drive Car Rourkela – Satapathy Tour and Travel',
     description:
-      'Contact Satapathy Tour and Travels in Rourkela. Call +91 78548 88381 or chat on WhatsApp for self-drive car rentals, bike bookings, outstation taxis, and tour packages.',
+      'Contact Satapathy Tour and Travel for self drive car rental in Rourkela. Call +91 78548 88381 or WhatsApp for Fronx, Amaze, i20, Baleno, Dzire, Scorpio S4, Bolero & Bikes.',
     canonical: '/contact',
     ogType: 'website',
+    structuredData,
   });
 
   return (

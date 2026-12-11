@@ -14,17 +14,20 @@ import {
   Plus,
 } from 'lucide-react';
 import {
+  BIKE_MODELS,
   BRAND_CONFIG,
   CAR_MODELS,
   RENTAL_DURATIONS,
   type RentalDuration,
   type VehicleType,
   formatINR,
+  getBikeById,
   getCarById,
 } from '../data/vehicles';
 import { type BookingPrefill } from '../context/BookingContext';
 import {
   addDaysToDateString,
+  type BikeSelectionItem,
   calculateRentalHours,
   computeMultiCarPriceEstimate,
   type CarSelectionItem,
@@ -89,6 +92,24 @@ export function BookingForm({
     return prefill?.vehicleId === OTHER_MODEL_ID;
   });
 
+  // Support multiple bikes: map of bikeId -> quantity
+  const [selectedBikes, setSelectedBikes] = useState<Record<string, number>>(() => {
+    if (prefill?.vehicleType === 'Bike' && prefill?.vehicleId) {
+      if (prefill.vehicleId === OTHER_MODEL_ID) {
+        return {};
+      }
+      const foundBike = getBikeById(prefill.vehicleId);
+      if (foundBike) {
+        return { [foundBike.id]: 1 };
+      }
+    }
+    return { [BIKE_MODELS[0].id]: 1 };
+  });
+
+  const [includeOtherBike, setIncludeOtherBike] = useState<boolean>(() => {
+    return prefill?.vehicleType === 'Bike' && prefill?.vehicleId === OTHER_MODEL_ID;
+  });
+
   const [customVehicleText, setCustomVehicleText] = useState('');
   const [duration, setDuration] = useState<RentalDuration>(prefill?.duration || '12 Hours');
   const [customDurationText, setCustomDurationText] = useState('');
@@ -115,7 +136,18 @@ export function BookingForm({
       setVehicleType(prefill.vehicleType);
     }
     if (prefill?.vehicleId) {
-      if (prefill.vehicleId === OTHER_MODEL_ID) {
+      if (prefill.vehicleType === 'Bike') {
+        if (prefill.vehicleId === OTHER_MODEL_ID) {
+          setIncludeOtherBike(true);
+          setSelectedBikes({});
+        } else {
+          const foundBike = getBikeById(prefill.vehicleId);
+          if (foundBike) {
+            setSelectedBikes({ [foundBike.id]: 1 });
+            setIncludeOtherBike(false);
+          }
+        }
+      } else if (prefill.vehicleId === OTHER_MODEL_ID) {
         setIncludeOtherCar(true);
         setSelectedCars({});
       } else {
@@ -201,6 +233,45 @@ export function BookingForm({
     });
   };
 
+  const toggleBike = (bikeId: string) => {
+    setSelectedBikes((prev) => {
+      const copy = { ...prev };
+      if (copy[bikeId]) {
+        delete copy[bikeId];
+      } else {
+        copy[bikeId] = 1;
+      }
+      return copy;
+    });
+    setSubmittedErrors((prev) => {
+      if (!prev.car) return prev;
+      const copy = { ...prev };
+      delete copy.car;
+      return copy;
+    });
+  };
+
+  const updateBikeQty = (bikeId: string, delta: number, e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    setSelectedBikes((prev) => {
+      const current = prev[bikeId] || 0;
+      const next = current + delta;
+      const copy = { ...prev };
+      if (next <= 0) {
+        delete copy[bikeId];
+      } else {
+        copy[bikeId] = Math.min(next, 10);
+      }
+      return copy;
+    });
+    setSubmittedErrors((prev) => {
+      if (!prev.car) return prev;
+      const copy = { ...prev };
+      delete copy.car;
+      return copy;
+    });
+  };
+
   const selectedCarItems = useMemo<CarSelectionItem[]>(() => {
     const items: CarSelectionItem[] = [];
     for (const [id, qty] of Object.entries(selectedCars)) {
@@ -214,12 +285,32 @@ export function BookingForm({
     return items;
   }, [selectedCars]);
 
+  const selectedBikeItems = useMemo<BikeSelectionItem[]>(() => {
+    const items: BikeSelectionItem[] = [];
+    for (const [id, qty] of Object.entries(selectedBikes)) {
+      if (qty > 0) {
+        const bike = getBikeById(id);
+        if (bike) {
+          items.push({ bike, quantity: qty });
+        }
+      }
+    }
+    return items;
+  }, [selectedBikes]);
+
   const totalCarCount = useMemo(() => {
     return (
       selectedCarItems.reduce((sum, item) => sum + item.quantity, 0) +
       (includeOtherCar ? 1 : 0)
     );
   }, [selectedCarItems, includeOtherCar]);
+
+  const totalBikeCount = useMemo(() => {
+    return (
+      selectedBikeItems.reduce((sum, item) => sum + item.quantity, 0) +
+      (includeOtherBike ? 1 : 0)
+    );
+  }, [selectedBikeItems, includeOtherBike]);
 
   const rentalHours = useMemo(
     () => calculateRentalHours(pickupDate, pickupTime, returnDate, returnTime),
@@ -230,11 +321,12 @@ export function BookingForm({
     return computeMultiCarPriceEstimate({
       vehicleType,
       selectedCars: selectedCarItems,
-      hasOtherModel: includeOtherCar,
+      selectedBikes: selectedBikeItems,
+      hasOtherModel: vehicleType === 'Bike' ? includeOtherBike : includeOtherCar,
       duration,
       rentalHours,
     });
-  }, [vehicleType, selectedCarItems, includeOtherCar, duration, rentalHours]);
+  }, [vehicleType, selectedCarItems, selectedBikeItems, includeOtherCar, includeOtherBike, duration, rentalHours]);
 
   const resolvedVehicleModelLabel = useMemo(() => {
     const cleanCustom = sanitizeInput(customVehicleText, 100);
@@ -252,12 +344,20 @@ export function BookingForm({
       return `${carNames.join(', ')} [${totalCarCount} Car${totalCarCount > 1 ? 's' : ''} Total]`;
     }
     if (vehicleType === 'Bike') {
-      return cleanCustom
-        ? `Upcoming Bike Rental (${cleanCustom})`
-        : 'Upcoming Self-Drive Bike Rental (General Enquiry)';
+      const bikeNames: string[] = [];
+      for (const item of selectedBikeItems) {
+        bikeNames.push(`${item.bike.name}${item.quantity > 1 ? ` (×${item.quantity})` : ''}`);
+      }
+      if (includeOtherBike) {
+        bikeNames.push(cleanCustom ? `Others (${cleanCustom})` : 'Others (Custom Bike)');
+      }
+      if (bikeNames.length === 0) {
+        return 'No bike selected';
+      }
+      return `${bikeNames.join(', ')} [${totalBikeCount} Two-Wheeler${totalBikeCount > 1 ? 's' : ''} Total]`;
     }
     return cleanCustom ? `Others (${cleanCustom})` : 'Others (Custom Vehicle Enquiry)';
-  }, [vehicleType, selectedCarItems, includeOtherCar, totalCarCount, customVehicleText]);
+  }, [vehicleType, selectedCarItems, selectedBikeItems, includeOtherCar, includeOtherBike, totalCarCount, totalBikeCount, customVehicleText]);
 
   const resolvedDurationLabel = useMemo(() => {
     const cleanCustomDur = sanitizeInput(customDurationText, 80);
@@ -277,6 +377,10 @@ export function BookingForm({
 
     if (vehicleType === 'Car' && selectedCarItems.length === 0 && !includeOtherCar) {
       nextErrors.car = 'Please select at least one car model.';
+    }
+
+    if (vehicleType === 'Bike' && selectedBikeItems.length === 0 && !includeOtherBike) {
+      nextErrors.car = 'Please select at least one bike or scooter model.';
     }
 
     const scheduleErrors = validateSchedule(pickupDate, pickupTime, returnDate, returnTime);
@@ -443,7 +547,7 @@ export function BookingForm({
             </div>
             <div className="min-w-0">
               <span className="block text-sm font-bold">Bike</span>
-              <span className="block text-xs text-[#F36B16] font-medium truncate">Coming Soon</span>
+              <span className="block text-xs text-[#697586] truncate">Available now</span>
             </div>
           </button>
 
@@ -654,31 +758,151 @@ export function BookingForm({
           </div>
         ) : vehicleType === 'Bike' ? (
           <div className="space-y-3">
-            <div className="rounded-xl border border-[#F36B16]/40 bg-[#FFF3E9] p-4 flex items-start gap-3">
-              <Info className="w-5 h-5 text-[#F36B16] shrink-0 mt-0.5" aria-hidden="true" />
-              <div className="text-sm text-[#172337]">
-                <p className="font-semibold text-[#071D3A]">
-                  Self-drive bike rentals are coming soon.
-                </p>
-                <p className="mt-1 text-xs text-[#697586] leading-relaxed">
-                  This service has not launched yet. Submit your details below to send a general bike rental interest enquiry via WhatsApp or Email.
-                </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {BIKE_MODELS.map((bike) => {
+                const isSelected = Boolean(selectedBikes[bike.id] && selectedBikes[bike.id] > 0);
+                const quantity = selectedBikes[bike.id] || 0;
+                const subtotal = bike.pricePerDay * quantity;
+
+                return (
+                  <div
+                    key={bike.id}
+                    onClick={() => toggleBike(bike.id)}
+                    className={`relative flex flex-col justify-between p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                      isSelected
+                        ? 'border-[#F36B16] bg-[#FFF3E9] shadow-xs'
+                        : 'border-[#E5EAF0] bg-white hover:bg-[#F5F7FA]'
+                    }`}
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className="relative w-20 h-16 rounded-lg overflow-hidden bg-[#F5F7FA] shrink-0 border border-black/5">
+                        <ResilientImage
+                          src={bike.image}
+                          alt={bike.name}
+                          lazy={false}
+                          className="w-full h-full object-cover"
+                        />
+                        {isSelected && (
+                          <div className="absolute top-1 left-1 w-5 h-5 rounded-full bg-[#F36B16] text-white flex items-center justify-center shadow-md">
+                            <Check className="w-3 h-3 stroke-[3]" />
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-1">
+                          <span className="block text-sm font-bold text-[#071D3A] truncate">
+                            {bike.name}
+                          </span>
+                          {isSelected && (
+                            <span className="text-[10px] font-bold text-[#F36B16] bg-white px-2 py-0.5 rounded-md border border-[#F36B16]/20">
+                              Selected
+                            </span>
+                          )}
+                        </div>
+                        <span className="block text-xs text-[#697586] tabular-nums mt-0.5">
+                          Per Day: {formatINR(bike.pricePerDay)}
+                        </span>
+                        <p className="text-[11px] text-slate-500 line-clamp-1 mt-1">
+                          {bike.shortNote}
+                        </p>
+                      </div>
+                    </div>
+
+                    {isSelected && (
+                      <div
+                        onClick={(e) => e.stopPropagation()}
+                        className="mt-3 pt-2.5 border-t border-[#F36B16]/20 flex items-center justify-between gap-2"
+                      >
+                        <span className="text-xs font-semibold text-[#071D3A]">
+                          Qty:
+                        </span>
+
+                        <div className="flex items-center gap-2">
+                          <div className="flex items-center bg-white rounded-lg border border-[#E5EAF0] shadow-2xs overflow-hidden">
+                            <button
+                              type="button"
+                              onClick={(e) => updateBikeQty(bike.id, -1, e)}
+                              className="w-7 h-7 flex items-center justify-center hover:bg-[#F5F7FA] text-[#071D3A] transition-colors cursor-pointer"
+                              title="Decrease quantity"
+                            >
+                              <Minus className="w-3.5 h-3.5" />
+                            </button>
+                            <span className="w-8 text-center text-xs font-bold text-[#071D3A] tabular-nums">
+                              {quantity}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={(e) => updateBikeQty(bike.id, 1, e)}
+                              className="w-7 h-7 flex items-center justify-center hover:bg-[#F5F7FA] text-[#071D3A] transition-colors cursor-pointer"
+                              title="Increase quantity"
+                            >
+                              <Plus className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+
+                          {duration === '24 Hours' && (
+                            <span className="text-xs font-bold text-[#F36B16] tabular-nums">
+                              {formatINR(subtotal)}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+
+              {/* Others Option for Bikes */}
+              <div
+                onClick={() => setIncludeOtherBike((prev) => !prev)}
+                className={`sm:col-span-2 flex items-center gap-3 p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                  includeOtherBike
+                    ? 'border-[#F36B16] bg-[#FFF3E9]'
+                    : 'border-[#E5EAF0] bg-white hover:bg-[#F5F7FA]'
+                }`}
+              >
+                <div
+                  className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${
+                    includeOtherBike ? 'bg-[#F36B16] text-white' : 'bg-[#F5F7FA] text-[#071D3A]'
+                  }`}
+                >
+                  <Layers className="w-5 h-5" aria-hidden="true" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between">
+                    <span className="block text-sm font-bold text-[#071D3A]">
+                      Others / Custom Bike Requirement
+                    </span>
+                    {includeOtherBike && (
+                      <span className="text-[10px] font-bold text-[#F36B16] bg-white px-2 py-0.5 rounded-md border border-[#F36B16]/20">
+                        Added
+                      </span>
+                    )}
+                  </div>
+                  <span className="block text-xs text-[#697586]">
+                    Looking for another scooter or motorcycle model? Check this to specify.
+                  </span>
+                </div>
               </div>
             </div>
-            <div>
-              <label htmlFor="booking-custom-bike" className="block text-xs font-medium text-[#697586] mb-1">
-                Others / Enquiry Note for Bike Rental (Optional)
-              </label>
-              <input
-                id="booking-custom-bike"
-                type="text"
-                value={customVehicleText}
-                onChange={(e) => setCustomVehicleText(e.target.value)}
-                placeholder="Optional note or preferred two-wheeler category..."
-                maxLength={100}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5EAF0] bg-white text-sm text-[#172337] focus:outline-none focus:border-[#F36B16]"
-              />
-            </div>
+
+            {includeOtherBike && (
+              <div>
+                <label htmlFor="booking-custom-bike" className="block text-xs font-medium text-[#697586] mb-1">
+                  Specify Preferred Bike / Scooter Model
+                </label>
+                <input
+                  id="booking-custom-bike"
+                  type="text"
+                  value={customVehicleText}
+                  onChange={(e) => setCustomVehicleText(e.target.value)}
+                  placeholder="e.g. Apache RTR, Pulsar 150, Activa 6G..."
+                  maxLength={100}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5EAF0] bg-white text-sm text-[#172337] focus:outline-none focus:border-[#F36B16]"
+                />
+              </div>
+            )}
           </div>
         ) : (
           <div className="space-y-2">
@@ -708,7 +932,7 @@ export function BookingForm({
             const active = duration === pkg;
             let pkgSubtext = 'On Enquiry';
             if (vehicleType === 'Bike') {
-              pkgSubtext = 'Coming Soon';
+              pkgSubtext = pkg === '24 Hours' ? 'Daily Rate' : 'On Enquiry';
             } else if (pkg === '12 Hours') {
               pkgSubtext = 'Preset Rate';
             } else if (pkg === '24 Hours') {

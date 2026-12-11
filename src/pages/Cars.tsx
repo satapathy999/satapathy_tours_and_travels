@@ -56,7 +56,7 @@ export function Cars() {
     name: `${BRAND_CONFIG.name} - Car Rental Rourkela`,
     url: `${BRAND_CONFIG.websiteUrl}/car-rental-rourkela`,
     telephone: BRAND_CONFIG.phoneDisplay,
-    priceRange: '₹1,200 - ₹3,200',
+    priceRange: '₹1,100 - ₹3,300',
     areaServed: {
       '@type': 'City',
       name: 'Rourkela',
@@ -96,9 +96,9 @@ export function Cars() {
   };
 
   usePageMeta({
-    title: 'Car Rental in Rourkela – Self-Drive & With-Driver Cars | Satapathy Travels',
+    title: 'Self Drive Car Rourkela | Car Rental in Rourkela – Satapathy Travels',
     description:
-      'Best car rental in Rourkela with self-drive & driver options. Rent Scorpio, Baleno Automatic, Amaze, Swift Dzire & Fronx from ₹1,200. Negotiable rates & instant WhatsApp booking.',
+      'Best self drive car rental in Rourkela from ₹1,100. Rent Fronx, Honda Amaze, Hyundai i20 Sunroof, Baleno Automatic, Swift Dzire, Swift, Scorpio S4 & Bolero. Call +91 78548 88381.',
     canonical: '/car-rental-rourkela',
     structuredData,
   });

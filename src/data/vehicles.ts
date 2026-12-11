@@ -18,6 +18,15 @@ export interface CarModel {
   shortNote: string;
 }
 
+export interface BikeModel {
+  id: string;
+  name: string;
+  pricePerDay: number;
+  image: string;
+  alt: string;
+  shortNote: string;
+}
+
 export const BRAND_CONFIG = {
   name: 'Satapathy Tour and Travel',
   legalName: 'Satapathy Tour and Travels',
@@ -174,67 +183,111 @@ export const SERVICE_AREAS_ROURKELA = [
 
 export const CAR_MODELS: CarModel[] = [
   {
-    id: 'swift-dzire',
-    name: 'Swift Dzire',
-    price12h: 1500,
+    id: 'fronx',
+    name: 'Fronx',
+    price12h: 1400,
     price24h: 2000,
-    image: '/src/assets/images/car_dzire_real.jpg',
-    alt: 'White Maruti Suzuki Swift Dzire self-drive rental car in Rourkela',
-    shortNote: 'Compact sedan package for comfortable self-drive journeys.',
+    image: '/src/assets/images/car_fronx_real.jpg',
+    alt: 'Silver Maruti Suzuki Fronx self-drive car rental in Rourkela',
+    shortNote: 'Modern crossover SUV stance for versatile self-drive travel.',
   },
   {
-    id: 'baleno',
-    name: 'Baleno',
+    id: 'honda-amaze',
+    name: 'Honda Amaze',
     price12h: 1300,
     price24h: 1800,
-    image: '/src/assets/images/car_baleno_real.jpg',
-    alt: 'Black Maruti Suzuki Baleno self-drive rental hatchback in Rourkela',
-    shortNote: 'Refined hatchback package suited for city and highway drives.',
+    image: '/src/assets/images/car_honda_amaze_real.jpg',
+    alt: 'White Honda Amaze self-drive car rental in Rourkela',
+    shortNote: 'Comfortable premium sedan with smooth handling and great boot space.',
+  },
+  {
+    id: 'hyundai-i20',
+    name: 'Hyundai i20 (New Sunroof Model)',
+    price12h: 1500,
+    price24h: 2000,
+    image: '/src/assets/images/car_i20_sunroof_real.jpg',
+    alt: 'White Hyundai i20 New Sunroof Model self-drive car rental in Rourkela',
+    shortNote: 'Feature-packed premium hatchback with electric sunroof and sporty styling.',
   },
   {
     id: 'baleno-automatic',
-    name: 'Baleno Automatic',
-    price12h: 2500,
-    price24h: 3200,
+    name: 'Baleno (Automatic)',
+    price12h: 1200,
+    price24h: 1700,
     image: '/src/assets/images/car_baleno_real.jpg',
-    alt: 'Maruti Suzuki Baleno Automatic self-drive rental hatchback in Rourkela',
+    alt: 'Maruti Suzuki Baleno Automatic self-drive car rental in Rourkela',
     shortNote: 'Effortless automatic drive package for city and highway cruising.',
   },
   {
-    id: 'scorpio',
-    name: 'Scorpio',
-    price12h: 2500,
-    price24h: 3200,
-    image: '/src/assets/images/car_scorpio.jpg',
-    alt: 'Mahindra Scorpio self-drive rental SUV in Rourkela',
-    shortNote: 'Spacious 7-seater powerhouse SUV for highway journeys & rough terrains.',
-  },
-  {
-    id: 'bolero',
-    name: 'Mahindra Bolero',
-    price12h: 2500,
-    price24h: 3200,
-    image: '/src/assets/images/car_bolero_real.jpg',
-    alt: 'White Mahindra Bolero self-drive rental SUV in Rourkela',
-    shortNote: 'Rugged and reliable 7-seater for outstation and rural terrain trips.',
-  },
-  {
-    id: 'grand-vitara',
-    name: 'Grand Vitara',
-    price12h: 1600,
-    price24h: 2300,
-    image: '/src/assets/images/car_grand_vitara_real.jpg',
-    alt: 'Silver Maruti Suzuki Grand Vitara self-drive crossover car in Rourkela',
-    shortNote: 'Modern crossover SUV stance for versatile self-drive travel.',
+    id: 'swift-dzire',
+    name: 'Swift Dzire',
+    price12h: 1400,
+    price24h: 2000,
+    image: '/src/assets/images/car_dzire_real.jpg',
+    alt: 'White Maruti Suzuki Swift Dzire Modified self-drive car rental in Rourkela',
+    shortNote: 'Stylish modified compact sedan for comfortable self-drive journeys.',
   },
   {
     id: 'swift',
     name: 'Swift',
-    price12h: 1200,
-    price24h: 1800,
+    price12h: 1100,
+    price24h: 1600,
     image: '/src/assets/images/car_swift_1795091054156.jpg',
-    alt: 'Pearl white Maruti Suzuki Swift self-drive rental hatchback',
+    alt: 'Pearl white Maruti Suzuki Swift self-drive car rental in Rourkela',
     shortNote: 'Agile hatchback package built for effortless daily drives.',
+  },
+  {
+    id: 'scorpio',
+    name: 'Scorpio S4',
+    price12h: 2300,
+    price24h: 3300,
+    image: '/src/assets/images/car_scorpio_real.jpg',
+    alt: 'White Mahindra Scorpio S4 self-drive SUV rental in Rourkela',
+    shortNote: 'Spacious 7-seater powerhouse SUV for highway journeys & rough terrains.',
+  },
+  {
+    id: 'bolero',
+    name: 'Bolero 7 Seater',
+    price12h: 2000,
+    price24h: 3000,
+    image: '/src/assets/images/car_bolero_real.jpg',
+    alt: 'White Mahindra Bolero 7 Seater self-drive SUV rental in Rourkela',
+    shortNote: 'Rugged and reliable 7-seater SUV for family, outstation, and terrain trips.',
+  },
+];
+
+export const BIKE_MODELS: BikeModel[] = [
+  {
+    id: 'scooty',
+    name: 'Scooty',
+    pricePerDay: 500,
+    image: '/src/assets/images/bike_scooty.jpg',
+    alt: 'Gearless Scooty rental in Rourkela',
+    shortNote: 'Easy gearless automatic scooter for daily Rourkela city commutes.',
+  },
+  {
+    id: 'rs-200',
+    name: 'RS 200',
+    pricePerDay: 1200,
+    image: '/src/assets/images/bike_rs200.jpg',
+    alt: 'Bajaj Pulsar RS 200 sport bike rental in Rourkela',
+    shortNote: 'Full-faired 200cc sport motorcycle built for thrill and highway rides.',
+  },
+  {
+    id: 'classic-350',
+    name: 'Bullet Classic 350',
+    pricePerDay: 1000,
+    image: '/src/assets/images/bike_classic350.jpg',
+    alt: 'Royal Enfield Bullet Classic 350 bike rental in Rourkela',
+    shortNote: 'Iconic 350cc cruiser motorcycle for comfortable long weekend rides.',
+  },
+  {
+    id: 'yamaha-r15',
+    name: 'Yamaha R15',
+    pricePerDay: 1200,
+    image: '/src/assets/images/bike_r15.jpg',
+    alt: 'Yamaha R15 supersport bike rental in Rourkela',
+    shortNote: 'Sharp aerodynamic 155cc supersport bike for agile city and highway rides.',
   },
 ];
 
@@ -254,4 +307,8 @@ export function formatINR(amount: number): string {
 
 export function getCarById(id: string): CarModel | undefined {
   return CAR_MODELS.find((car) => car.id === id || car.name.toLowerCase() === id.toLowerCase());
+}
+
+export function getBikeById(id: string): BikeModel | undefined {
+  return BIKE_MODELS.find((bike) => bike.id === id || bike.name.toLowerCase() === id.toLowerCase());
 }
