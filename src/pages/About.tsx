@@ -31,11 +31,15 @@ export function About() {
   };
 
   usePageMeta({
-    title: 'About Us | Self Drive Car Rourkela – Satapathy Tour and Travel',
+    title: 'About Us | Car & Scooty Rental in Rourkela – Satapathy Tour and Travel',
     description:
-      'Learn about Satapathy Tour and Travel in Rourkela, founded by Ayush Satapathy. Trusted local self drive car Rourkela & bike rental service with transparent negotiable rates.',
+      'Learn about Satapathy Tour and Travel in Rourkela, founded by Ayush Satapathy. Trusted local self drive car rental & scooty rental service in Rourkela with negotiable rates.',
     canonical: '/about',
     ogType: 'website',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'About Us', path: '/about' },
+    ],
     structuredData,
   });
 

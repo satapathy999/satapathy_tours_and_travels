@@ -1,12 +1,35 @@
 import { useEffect } from 'react';
 
+export interface BreadcrumbItem {
+  name: string;
+  path: string;
+}
+
 export interface PageMetaOptions {
   title: string;
   description: string;
   canonical?: string;
   ogImage?: string;
   ogType?: 'website' | 'article' | 'business.business';
+  breadcrumbs?: BreadcrumbItem[];
   structuredData?: Record<string, unknown> | Array<Record<string, unknown>>;
+}
+
+export function buildFaqSchema(
+  items: Array<{ question: string; answer: string }>
+): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: items.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.answer,
+      },
+    })),
+  };
 }
 
 const DEFAULT_BASE_URL = 'https://www.satapathytravels.com';
@@ -23,6 +46,7 @@ export function usePageMeta({
   canonical,
   ogImage = DEFAULT_OG_IMAGE,
   ogType = 'website',
+  breadcrumbs,
   structuredData,
 }: PageMetaOptions): void {
   useEffect(() => {
@@ -70,19 +94,45 @@ export function usePageMeta({
     canonicalTag.setAttribute('href', canonicalHref);
     updateMeta('meta[property="og:url"]', 'property', 'og:url', canonicalHref);
 
-    // 3. Page-Level JSON-LD Structured Data
+    // 3. Page-Level JSON-LD Structured Data (+ optional BreadcrumbList)
     const scriptId = 'page-jsonld-schema';
     let scriptTag = document.getElementById(scriptId) as HTMLScriptElement | null;
+
+    const payloadItems: Array<Record<string, unknown>> = [];
     if (structuredData) {
+      if (Array.isArray(structuredData)) {
+        payloadItems.push(...structuredData);
+      } else {
+        payloadItems.push(structuredData);
+      }
+    }
+    if (breadcrumbs && breadcrumbs.length > 0) {
+      payloadItems.push({
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: breadcrumbs.map((crumb, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          name: crumb.name,
+          item: crumb.path.startsWith('http')
+            ? crumb.path
+            : `${DEFAULT_BASE_URL}${crumb.path.startsWith('/') ? crumb.path : `/${crumb.path}`}`,
+        })),
+      });
+    }
+
+    if (payloadItems.length > 0) {
       if (!scriptTag) {
         scriptTag = document.createElement('script');
         scriptTag.id = scriptId;
         scriptTag.type = 'application/ld+json';
         document.head.appendChild(scriptTag);
       }
-      scriptTag.textContent = JSON.stringify(structuredData);
+      scriptTag.textContent = JSON.stringify(
+        payloadItems.length === 1 ? payloadItems[0] : payloadItems
+      );
     } else if (scriptTag) {
       scriptTag.remove();
     }
-  }, [title, description, canonical, ogImage, ogType, structuredData]);
+  }, [title, description, canonical, ogImage, ogType, breadcrumbs, structuredData]);
 }

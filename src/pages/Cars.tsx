@@ -13,7 +13,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { BRAND_CONFIG, CAR_MODELS, SERVICE_AREAS_ROURKELA, type CarModel } from '../data/vehicles';
-import { usePageMeta } from '../utils/seo';
+import { buildFaqSchema, usePageMeta } from '../utils/seo';
 import { buildTaxiWhatsAppUrl, triggerExternalWhatsApp } from '../utils/whatsapp';
 import { VehicleCard } from '../components/VehicleCard';
 import { VehicleDetailModal } from '../components/VehicleDetailModal';
@@ -96,11 +96,18 @@ export function Cars() {
   };
 
   usePageMeta({
-    title: 'Self Drive Car Rourkela | Car Rental in Rourkela – Satapathy Travels',
+    title: 'Car Rental in Rourkela | Self Drive Car Rourkela – Satapathy Travels',
     description:
-      'Best self drive car rental in Rourkela from ₹1,100. Rent Fronx, Honda Amaze, Hyundai i20 Sunroof, Baleno Automatic, Swift Dzire, Swift, Scorpio S4 & Bolero. Call +91 78548 88381.',
+      'Best car rental in Rourkela with self-drive & with-driver options from ₹1,100. Rent Fronx, Honda Amaze, Hyundai i20 Sunroof, Baleno Automatic, Swift Dzire, Swift, Scorpio S4 & Bolero. Call +91 78548 88381.',
     canonical: '/car-rental-rourkela',
-    structuredData,
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Car Rental in Rourkela', path: '/car-rental-rourkela' },
+    ],
+    structuredData: [
+      structuredData,
+      buildFaqSchema(CAR_RENTAL_FAQS.map((f) => ({ question: f.q, answer: f.a }))),
+    ],
   });
 
   // Play the 2-second car animation whenever arriving on the Cars page

@@ -17,7 +17,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { BIKE_MODELS, BRAND_CONFIG, SERVICE_AREAS_ROURKELA, formatINR } from '../data/vehicles';
-import { usePageMeta } from '../utils/seo';
+import { buildFaqSchema, usePageMeta } from '../utils/seo';
 import { useBooking } from '../context/BookingContext';
 import {
   sanitizeInput,
@@ -111,11 +111,18 @@ export function Bikes() {
   };
 
   usePageMeta({
-    title: 'Bike & Scooter Rental in Rourkela | Self Drive Car & Bike – Satapathy Travels',
+    title: 'Scooty & Bike Rental in Rourkela | ₹500/Day – Satapathy Travels',
     description:
-      'Affordable bike rental and scooter hire in Rourkela, Odisha from ₹500/day. Rent Scooty, Bullet Classic 350, RS 200 & Yamaha R15. Call or WhatsApp +91 78548 88381.',
+      'Affordable scooty rental and bike rental in Rourkela, Odisha from ₹500/day. Rent Scooty, Bullet Classic 350, RS 200 & Yamaha R15. Call or WhatsApp +91 78548 88381.',
     canonical: '/bike-rental-rourkela',
-    structuredData,
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Bike & Scooty Rental in Rourkela', path: '/bike-rental-rourkela' },
+    ],
+    structuredData: [
+      structuredData,
+      buildFaqSchema(BIKE_RENTAL_FAQS.map((f) => ({ question: f.q, answer: f.a }))),
+    ],
   });
 
   const submitInterest = (channel: 'WhatsApp' | 'Email' | 'Both') => {
