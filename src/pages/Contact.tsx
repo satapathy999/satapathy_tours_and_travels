@@ -26,11 +26,15 @@ export function Contact() {
   };
 
   usePageMeta({
-    title: 'Contact Us | Self Drive Car Rourkela – Satapathy Tour and Travel',
+    title: 'Contact Us | Car & Scooty Rental in Rourkela – Satapathy Tour and Travel',
     description:
-      'Contact Satapathy Tour and Travel for self drive car rental in Rourkela. Call +91 78548 88381 or WhatsApp for Fronx, Amaze, i20, Baleno, Dzire, Scorpio S4, Bolero & Bikes.',
+      'Contact Satapathy Tour and Travel for self drive car rental & scooty rental in Rourkela. Call +91 78548 88381 or WhatsApp for Fronx, Amaze, i20, Baleno, Dzire, Scorpio S4, Bolero & Bikes.',
     canonical: '/contact',
     ogType: 'website',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Contact Us', path: '/contact' },
+    ],
     structuredData,
   });
 

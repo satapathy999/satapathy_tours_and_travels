@@ -20,11 +20,15 @@ export function Pricing() {
   };
 
   usePageMeta({
-    title: 'Self Drive Car Rourkela Rates & Pricing | Satapathy Tour and Travel',
+    title: 'Car Rental & Scooty Rental Rates in Rourkela | Satapathy Travels',
     description:
-      'Check 12h & 24h self drive car rental rates in Rourkela: Fronx (₹1,400), Honda Amaze (₹1,300), i20 Sunroof (₹1,500), Baleno Automatic (₹1,200), Swift (₹1,100), Scorpio S4 (₹2,300), Bolero (₹2,000) & Bikes from ₹500/day.',
+      'Check 12h & 24h self drive car rental & scooty rental rates in Rourkela: Fronx (₹1,400), Amaze (₹1,300), i20 Sunroof (₹1,500), Baleno Automatic (₹1,200), Swift (₹1,100), Scorpio S4 (₹2,300), Bolero (₹2,000) & Scooty (₹500/day).',
     canonical: '/pricing',
     ogType: 'website',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Rental Pricing', path: '/pricing' },
+    ],
     structuredData,
   });
 

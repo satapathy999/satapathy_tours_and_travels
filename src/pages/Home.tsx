@@ -27,19 +27,21 @@ import {
 } from '../data/vehicles';
 import { useBooking } from '../context/BookingContext';
 import { getTodayDateString } from '../utils/validation';
-import { usePageMeta } from '../utils/seo';
+import { buildFaqSchema, usePageMeta } from '../utils/seo';
 import { SectionHeading } from '../components/SectionHeading';
 import { VehicleCard } from '../components/VehicleCard';
 import { ResilientImage } from '../components/ResilientImage';
 import { DocumentChecklist } from '../components/DocumentChecklist';
-import { FAQSection } from '../components/FAQSection';
+import { FAQS, FAQSection } from '../components/FAQSection';
 
 export function Home() {
   usePageMeta({
-    title: 'Self Drive Car Rourkela | Satapathy Tour and Travel – Car & Bike Rental',
+    title: 'Car Rental & Scooty Rental in Rourkela | Self Drive Car – Satapathy Travels',
     description:
-      'Top-rated self drive car rental in Rourkela, Odisha. Rent Fronx, Honda Amaze, Hyundai i20 Sunroof, Baleno Automatic, Swift Dzire, Swift, Scorpio S4, Bolero & Bikes from ₹500/day.',
+      'Best self drive car rental & scooty rental in Rourkela, Odisha. Rent Fronx, Honda Amaze, i20 Sunroof, Baleno Automatic, Swift Dzire, Swift, Scorpio S4, Bolero & Bikes from ₹500/day.',
     canonical: '/',
+    breadcrumbs: [{ name: 'Home', path: '/' }],
+    structuredData: buildFaqSchema(FAQS),
   });
 
   const { openBooking, triggerCarAnimation } = useBooking();

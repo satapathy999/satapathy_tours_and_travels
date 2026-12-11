@@ -12,7 +12,7 @@ import {
   Users,
 } from 'lucide-react';
 import { BRAND_CONFIG, ODISHA_TOUR_PACKAGES, type TourPackage } from '../data/vehicles';
-import { usePageMeta } from '../utils/seo';
+import { buildFaqSchema, usePageMeta } from '../utils/seo';
 import { buildTourPackageWhatsAppUrl, triggerExternalWhatsApp } from '../utils/whatsapp';
 import { SectionHeading } from '../components/SectionHeading';
 import { ResilientImage } from '../components/ResilientImage';
@@ -83,11 +83,18 @@ export function TourPackages() {
   };
 
   usePageMeta({
-    title: 'Tour Packages from Rourkela – Odisha Sightseeing & Outstation Trips',
+    title: 'Odisha Tour Packages from Rourkela | Car Rental – Satapathy Travels',
     description:
-      'Book custom Odisha tour packages from Rourkela with Satapathy Tour and Travel. Khandadhar Falls, Mandira Dam, Debrigarh Wildlife, Similipal & Puri tours. Self-drive or with driver.',
+      'Book custom Odisha tour packages and self drive or chauffeur car rental from Rourkela to Khandadhar Falls, Mandira Dam, Debrigarh Sanctuary, Similipal & Puri. Call +91 78548 88381.',
     canonical: '/tour-packages',
-    structuredData,
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Odisha Tour Packages', path: '/tour-packages' },
+    ],
+    structuredData: [
+      structuredData,
+      buildFaqSchema(TOUR_FAQS.map((f) => ({ question: f.q, answer: f.a }))),
+    ],
   });
 
   const handleQuickEnquire = (pkg: TourPackage) => {
