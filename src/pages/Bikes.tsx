@@ -60,7 +60,7 @@ export function Bikes() {
   const { openBooking } = useBooking();
   const [name, setName] = useState('');
   const [mobile, setMobile] = useState('');
-  const [vehiclePreference, setVehiclePreference] = useState<string>('Scooty (₹500/day)');
+  const [vehiclePreference, setVehiclePreference] = useState<string>('Burgman (₹500/day)');
   const [duration, setDuration] = useState('1 Day');
   const [note, setNote] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -107,13 +107,13 @@ export function Bikes() {
       })),
     },
     description:
-      'Affordable scooter and motorcycle rentals in Rourkela, Odisha. Rent Scooty (₹500/day), Bullet Classic 350 (₹1,000/day), RS 200 (₹1,200/day), and Yamaha R15 (₹1,200/day).',
+      'Affordable scooter and motorcycle rentals in Rourkela, Odisha. Rent Burgman Scooty (₹500/day), Bullet Classic 350 (₹1,000/day), RS 200 (₹1,200/day), and Yamaha R15 (₹1,200/day).',
   };
 
   usePageMeta({
     title: 'Scooty & Bike Rental in Rourkela | ₹500/Day – Satapathy Travels',
     description:
-      'Affordable scooty rental and bike rental in Rourkela, Odisha from ₹500/day. Rent Scooty, Bullet Classic 350, RS 200 & Yamaha R15. Call or WhatsApp +91 78548 88381.',
+      'Affordable scooty rental and bike rental in Rourkela, Odisha from ₹500/day. Rent Burgman, Bullet Classic 350, RS 200 & Yamaha R15. Call or WhatsApp +91 78548 88381.',
     canonical: '/bike-rental-rourkela',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -333,7 +333,7 @@ export function Bikes() {
                 <button
                   type="button"
                   onClick={() => {
-                    setVehiclePreference('Scooty (₹500/day)');
+                    setVehiclePreference('Burgman (₹500/day)');
                     const formElement = document.getElementById('enquiry-form');
                     formElement?.scrollIntoView({ behavior: 'smooth' });
                   }}
@@ -448,7 +448,7 @@ export function Bikes() {
                     onChange={(e) => setVehiclePreference(e.target.value)}
                     className="w-full px-4 py-3 rounded-xl border border-[#E5EAF0] bg-white text-sm focus:outline-2 focus:outline-[#F36B16]"
                   >
-                    <option value="Scooty (₹500/day)">Scooty (₹500/day)</option>
+                    <option value="Burgman (₹500/day)">Burgman (₹500/day)</option>
                     <option value="RS 200 (₹1,200/day)">RS 200 (₹1,200/day)</option>
                     <option value="Bullet Classic 350 (₹1,000/day)">Bullet Classic 350 (₹1,000/day)</option>
                     <option value="Yamaha R15 (₹1,200/day)">Yamaha R15 (₹1,200/day)</option>

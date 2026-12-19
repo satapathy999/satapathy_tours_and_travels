@@ -232,8 +232,8 @@ export const CAR_MODELS: CarModel[] = [
     name: 'Swift',
     price12h: 1100,
     price24h: 1600,
-    image: '/src/assets/images/car_swift_1795091054156.jpg',
-    alt: 'Pearl white Maruti Suzuki Swift self-drive car rental in Rourkela',
+    image: '/src/assets/images/car_swift_real.jpg',
+    alt: 'White Maruti Suzuki Swift self-drive car rental in Rourkela',
     shortNote: 'Agile hatchback package built for effortless daily drives.',
   },
   {
@@ -259,11 +259,11 @@ export const CAR_MODELS: CarModel[] = [
 export const BIKE_MODELS: BikeModel[] = [
   {
     id: 'scooty',
-    name: 'Scooty',
+    name: 'Burgman',
     pricePerDay: 500,
-    image: '/src/assets/images/bike_scooty.jpg',
-    alt: 'Gearless Scooty rental in Rourkela',
-    shortNote: 'Easy gearless automatic scooter for daily Rourkela city commutes.',
+    image: '/src/assets/images/bike_burgman.jpg',
+    alt: 'Suzuki Burgman scooty rental in Rourkela',
+    shortNote: 'Stylish gearless Suzuki Burgman scooter for comfortable Rourkela city commutes.',
   },
   {
     id: 'rs-200',

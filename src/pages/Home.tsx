@@ -323,7 +323,7 @@ export function Home() {
                   </div>
                   <h3 className="text-xl font-bold text-[#071D3A]">Bike &amp; Scooter Rental</h3>
                   <p className="mt-2 text-xs sm:text-sm text-[#697586] leading-relaxed">
-                    Rent Scooty (₹500/day), Bullet Classic 350 (₹1,000/day), RS 200 &amp; Yamaha R15 (₹1,200/day) for Rourkela city &amp; weekend rides.
+                    Rent Burgman Scooty (₹500/day), Bullet Classic 350 (₹1,000/day), RS 200 &amp; Yamaha R15 (₹1,200/day) for Rourkela city &amp; weekend rides.
                   </p>
                 </div>
               </div>
